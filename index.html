@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Một lá thư dành riêng cho em</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#02040a;color:#dceeff;font-family:Arial,sans-serif}canvas{position:fixed;inset:0;width:100%;height:100%}#intro{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#02040a88;transition:opacity .6s}#intro h1{font-size:clamp(24px,5vw,36px);font-weight:600;margin:0 0 22px;text-shadow:0 0 24px #72a9ed}button{color:#e6f1ff;background:#101a2bc9;border:1px solid #83b6ed80;border-radius:30px;padding:12px 24px;font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid #fff}body.started #intro{opacity:0;visibility:hidden;pointer-events:none}#controls{display:none;position:fixed;bottom:max(12px,env(safe-area-inset-bottom));right:12px;gap:8px}body.started #controls{display:flex}#controls button{width:40px;height:40px;padding:0;font-size:18px}#status{position:fixed;bottom:14px;left:14px;right:110px;color:#aec6df;font-size:11px;pointer-events:none}#accessible{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+#intro{background:radial-gradient(ellipse at 50% 36%,#342439 0%,#181323 45%,#090a13 95%);place-content:center;isolation:isolate;overflow:auto;padding:20px;}
+#intro:before{content:'';position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle,#fbe4e7aa 1px,transparent 1.5px);background-size:63px 67px;opacity:.17;pointer-events:none}
+.invite{width:min(86vw,380px,75vh);margin:auto;text-align:center;color:#f7e3df}.eyebrow{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#e5adb6;margin:0 0 12px}.recipient{font:italic clamp(25px,5vw,39px) Georgia,serif;margin:0 0 18px;overflow-wrap:anywhere}.envelope{display:block;position:relative;width:100%;aspect-ratio:1.56;border:0;border-radius:8px;background:#eac3b9;box-shadow:0 20px 60px #0008,0 0 45px #eea3b329;overflow:visible;padding:0;perspective:900px;color:#752e43;transition:transform .3s;}.envelope:hover{transform:translateY(-4px)}.letter{position:absolute;inset:7% 6% 12%;border-radius:4px;background:#fff6e8;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;font:italic 18px Georgia,serif;box-shadow:0 2px 8px #793b4a30;transition:transform .65s}.letter small{font:10px Arial;letter-spacing:3px}.fold{position:absolute;inset:0;border-radius:8px;background:linear-gradient(140deg,#efc7be,#c68b91);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}.bottomfold{position:absolute;inset:0;border-radius:8px;clip-path:polygon(0 100%,50% 36%,100% 100%);background:linear-gradient(160deg,#f8d9cf,#dca5a4)}.flap{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 64%);background:linear-gradient(175deg,#fce1d5,#d79b9c);transform-origin:top;transition:transform .55s;filter:drop-shadow(0 3px 3px #8a4b55)}.seal{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#d7848d,#a04158 66%,#782b44);border:2px solid #e0a2a4;box-shadow:0 3px 12px #7d354866,inset 0 0 0 3px #9c4e60;color:#ffe1cf;font-size:24px;transition:opacity .25s}.hint{font-size:12px;color:#e6c5c5;line-height:1.5;margin:18px 0 0}.subhint{font-size:10px;color:#bda6b5;letter-spacing:1.5px;margin-top:8px}#intro.opening .flap{transform:rotateX(180deg);z-index:0}#intro.opening .seal{opacity:0}#intro.opening .letter{transform:translateY(-32%);z-index:2}body.started #intro{transition:opacity .6s,visibility .6s}#controls button{background:#111b2bcc}#controls{z-index:5}#status{right:155px}#intro h1{margin:0 0 18px;text-shadow:none;font-weight:400;font-size:clamp(25px,5vw,39px)}
+@media (max-height:450px) and (orientation:landscape){.invite{width:min(55vw,56vh);}.eyebrow{margin-bottom:5px}#intro h1{font-size:22px;margin-bottom:8px}.hint{margin-top:9px}.subhint{display:none}.seal{width:38px;height:38px;font-size:17px}.letter{font-size:12px}.letter small{font-size:7px}}
+@media(prefers-reduced-motion:reduce){*,*:before{transition:none!important}}
+#demo{margin-top:12px;padding:7px 16px;font-size:11px;background:transparent;color:#dfb9c5;border-color:#b17d8b66}#status{max-width:65vw;z-index:7}#intro .subhint{letter-spacing:1px}
+
+/* Chữ trắng đậm, phát sáng mềm như ảnh mẫu. */
+#lyrics {
+  position: fixed;
+  left: 50%;
+  top: 76%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 1000px;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  font-size: clamp(18px, 5.5vw, 35px);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #f1f7ff;
+  text-shadow: 0 0 10px rgba(141,174,207,.85), 0 0 20px rgba(157,196,255,.72);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+body.started #lyrics { visibility: visible; }
+@media (max-height: 450px) and (orientation: landscape) {
+  #lyrics { font-size: clamp(20px, 6.2vh, 32px); }
+}
+</style></head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas><canvas id="art" aria-hidden="true"></canvas>
+<div id="lyrics" aria-hidden="true"></div>
+<div id="intro"><div class="invite"><p class="eyebrow">A little letter for you</p><h1 class="recipient" id="recipient">Gửi em</h1><button id="start" class="envelope" aria-label="Mở phong bì và phát nhạc"><span class="letter"><small>JUST FOR YOU</small> Một điều muốn nói ♡</span><span class="fold"></span><span class="bottomfold"></span><span class="flap"></span><span class="seal">♡</span></button><p class="hint">Chạm vào phong bì để mở lá thư</p><p class="subhint">MỘT BẤT NGỜ NHỎ DÀNH RIÊNG CHO EM</p><button id="demo">Xem thử không nhạc</button></div></div>
+<div id="controls"><button id="sound" aria-label="Bật hoặc tắt nhạc" title="Bật hoặc tắt nhạc">♫</button><button id="close" aria-label="Đóng phong bì" title="Đóng phong bì">✉</button><button id="again" aria-label="Xem lại" title="Xem lại">↻</button></div><div id="status" role="status"></div><div id="accessible" aria-live="polite"></div><audio id="audio" preload="metadata"></audio>
+<script src="lyrics.js?v=10"></script>
+<script>
+// ====== CHỈNH NỘI DUNG Ở ĐÂY ======
+const CONFIG = {
+  recipient: 'Em',
+  music: 'music.mp3', // File nhạc có quyền sử dụng; đặt cạnh index.html
+  startTime: 0,
+  endTime: null,
+  lyricEndTime: 81,
+  matrixChars: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ♡',
+  heartColor: '#E0F0FF', // Trắng ánh xanh; đổi thành #FFFFFF nếu muốn trắng tinh
+  heartScale: 1.3, // Kích thước trái tim
+  heartY: 0.37, // Vị trí tim: 0 = trên, 1 = dưới
+  textY: 0.76, // Vị trí chữ
+  demoSeconds: 81, // Thời lượng xem thử không nhạc
+  finalText: 'Làm bạn gái\nanh nhaa!', // Câu cuối khi hết nhạc
+  // Thay lời và thời điểm trong lyrics.js, hoặc tạo file bằng canh-nhac.html.
+  scenes: (Array.isArray(window.LYRIC_CUES) && window.LYRIC_CUES.length
+    ? window.LYRIC_CUES.filter(c=>Number.isFinite(c.at)&&c.at>=0&&c.at<81&&typeof c.text==='string').sort((a,b)=>a.at-b.at)
+    : [{at:0,text:'HANNE'}])
+};
+const timeline=[...CONFIG.scenes,{text:CONFIG.finalText}];
+const DEMO_END=CONFIG.demoSeconds;
+// Mỗi câu bắt đầu đúng mốc at, sáng dần, rõ nét và nhích lên nhẹ.
+const LYRIC_FADE_IN = .85; // giây
+const LYRIC_FADE_OUT = .45; // giây
+const LYRIC_INITIAL_OPACITY = .45;
+const LYRIC_BLUR = 2; // độ nhòe lúc mới hiện (px)
+const LYRIC_LIFT = 6; // khoảng dịch lên (px)
+const smooth = x => { x=clamp(x,0,1); return x*x*(3-2*x); };
+// ====== HIỆU ỨNG ======
+const $=id=>document.getElementById(id), rain=$('rain'), art=$('art'), r=rain.getContext('2d'), a=art.getContext('2d'), lyrics=$('lyrics');
+lyrics.style.top=(CONFIG.textY*100)+'%';
+const recipient=(new URLSearchParams(location.search).get('to')||CONFIG.recipient).trim().slice(0,60)||CONFIG.recipient; $('recipient').textContent='Gửi '+recipient;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,D=1,cols=[],font=12,heartAt=0,begun=false,scene=-1,sceneAt=0,lastRain=0,lastFrame=0;
+const rnd=Math.random, clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+function fit(c,ctx){c.width=Math.round(W*D);c.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0)}
+function resize(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);fit(rain,r);fit(art,a);font=clamp(Math.round(W/62),10,16);cols=Array.from({length:Math.ceil(W/font)},()=>({y:rnd()*(H+350),speed:1+rnd()*2.5,len:13+Math.floor(rnd()*20)}));r.fillStyle='#02040a';r.fillRect(0,0,W,H);}
+// ====== TRÁI TIM LÝ TUÂN (chuyển thể từ code trái tim bạn gửi) ======
+const HEART = { duration: 2.5, velocity: 136, effect: -0.95, beatPeriod: 1.75 };
+function pointOnHeart(t) {
+  return {
+    x: 160 * Math.pow(Math.sin(t), 3),
+    y: 110 * Math.cos(t) - 50 * Math.cos(2*t) - 20 * Math.cos(3*t) - 10 * Math.cos(4*t) + 25
+  };
+}
+// Vẽ sprite hình trái tim nhỏ một lần, tái sử dụng cho mọi hạt.
+const heartSprite = document.createElement('canvas');
+heartSprite.width = heartSprite.height = 32;
+const hc = heartSprite.getContext('2d');
+hc.beginPath();
+for (let t = -Math.PI; t <= Math.PI + .01; t += .01) {
+  const q = pointOnHeart(t), x = 16 + q.x/13, y = 16 - (q.y-12)/13;
+  if (t === -Math.PI) hc.moveTo(x,y); else hc.lineTo(x,y);
+}
+hc.closePath();
+hc.fillStyle = CONFIG.heartColor;
+hc.fill();
+// Nhịp tim kiểu Ver 7: đều, mềm và đẹp mắt hơn khi ghép với lời hát.
+function heartBeat(t) {
+  if (reduced) return 1;
+  if (finishedAt !== null) {
+    return 1 + .065 * Math.sin((performance.now() - finishedAt) / 1000 * 2 * Math.PI / HEART.beatPeriod);
+  }
+  const phase = (t % HEART.beatPeriod) / HEART.beatPeriod;
+  const keys = [[0,1.2],[.30,.9],[.80,1],[1,1.2]];
+  for (let i = 1; i < keys.length; i++) {
+    if (phase <= keys[i][0]) {
+      let k = (phase - keys[i-1][0]) / (keys[i][0] - keys[i-1][0]);
+      k = k * k * (3 - 2 * k);
+      return keys[i-1][1] + (keys[i][1] - keys[i-1][1]) * k;
+    }
+  }
+  return 1.2;
+}
+function heartPosition(p,t,beat) {
+  const age = reduced ? p.heartAge : (p.heartAge + t) % HEART.duration;
+  const q = p.heartPoint;
+  const len = Math.hypot(q.x,q.y) || 1;
+  // Phương trình chuyển động tương ứng velocity và effect của code gốc.
+  const travel = HEART.velocity * (age + HEART.effect * age*age/2);
+  const scale = Math.min(W/580,H/1000) * CONFIG.heartScale * beat;
+  return {x: W/2 + (q.x+q.x/len*travel)*scale,
+          y: H*CONFIG.heartY - (q.y+q.y/len*travel)*scale,
+          age, scale};
+}
+// Hạt trái tim độc lập với chữ: tim không biến mất khi đổi câu.
+const heartParticles = Array.from({length:3500},()=>({
+  heartPoint:pointOnHeart(rnd()*Math.PI*2-Math.PI),
+  heartAge:rnd()*HEART.duration
+}));
+function drawHeart(t) {
+  const beat=heartBeat(t);
+  for (const p of heartParticles) {
+    const q=heartPosition(p,t,beat);
+    const life=q.age/HEART.duration;
+    const size=Math.max(1,13*q.scale*(1-Math.pow(1-life,3)));
+    a.globalAlpha=(1-life)*Math.min(1,q.age/.09);
+    a.drawImage(heartSprite,q.x-size/2,q.y-size/2,size,size);
+  }
+  a.globalAlpha=1;
+}
+function setScene(i,now) {
+  const text=timeline[i].text || '';
+  if (scene===i && lyrics.textContent===text) return;
+  scene=i; sceneAt=now;
+  $('accessible').textContent=text;
+  lyrics.textContent=text;
+  lyrics.style.opacity='1';
+}
+function drawRain(now){if(now-lastRain<55)return;lastRain=now;r.fillStyle='rgba(2,4,10,.27)';r.fillRect(0,0,W,H);r.font=`${font}px monospace`;r.textAlign='center';let chars=CONFIG.matrixChars;cols.forEach((c,i)=>{for(let j=0;j<c.len;j++){let y=c.y-j*font;if(y<0||y>H)continue;r.fillStyle=`rgba(${j===0?'210,232,255':'111,145,191'},${(1-j/c.len)*(j===0?.83:.40)})`;r.fillText(chars[Math.floor(rnd()*chars.length)],i*font+font/2,y)}c.y+=c.speed*font*.55;if(c.y>H+c.len*font)c.y=-rnd()*H*.5})}
+function currentPlaybackSeconds(now){
+  if (demoMode) return clamp((now-demoAt)/1000, 0, DEMO_END);
+  const end = CONFIG.endTime ?? (Number.isFinite(audio.duration) ? audio.duration : Infinity);
+  return clamp(audio.currentTime - CONFIG.startTime, 0, end - CONFIG.startTime);
+}
+function lyricVisualAt(t,now){
+  if (reduced || scene < 0) return {opacity:1,blur:0,lift:0};
+  let enter, leave=1;
+  if (finishedAt !== null || scene >= CONFIG.scenes.length) {
+    enter=smooth((now-sceneAt)/1000/LYRIC_FADE_IN);
+  } else {
+    const start=timeline[scene].at;
+    const nextAt=scene+1<CONFIG.scenes.length
+    ? timeline[scene+1].at
+    : CONFIG.lyricEndTime-CONFIG.startTime;
+    const span=Math.max(.001,nextAt-start);
+    // Câu ngắn tự rút gọn hiệu ứng để vẫn có thời gian đọc rõ.
+    const fadeIn=Math.min(LYRIC_FADE_IN,span*.35);
+    const fadeOut=Math.min(LYRIC_FADE_OUT,span*.25);
+    enter=smooth((t-start)/Math.max(.001,fadeIn));
+    leave=smooth((nextAt-t)/Math.max(.001,fadeOut));
+  }
+  return {
+    opacity:(LYRIC_INITIAL_OPACITY+(1-LYRIC_INITIAL_OPACITY)*enter)*leave,
+    blur:LYRIC_BLUR*(1-enter),
+    lift:LYRIC_LIFT*(1-enter)
+  };
+}
+// Dùng đồng hồ audio: hiệu ứng không làm thay đổi mốc bắt đầu của câu.
+function updateLyrics(now){
+  if(!begun)return;
+  const t=currentPlaybackSeconds(now);
+  sync(now,t);
+  const v=lyricVisualAt(t,now);
+  lyrics.style.opacity=v.opacity;
+  lyrics.style.filter=v.blur>.01?`blur(${v.blur.toFixed(2)}px)`:'none';
+  lyrics.style.transform=`translate(-50%, -50%) translateY(${v.lift.toFixed(2)}px)`;
+}
+function draw(now){
+  requestAnimationFrame(draw);
+  updateLyrics(now);
+  if(now-lastFrame<1000/40)return;
+  lastFrame=now;
+  if(!reduced||!lastRain)drawRain(now);
+  if(!begun)return;
+  a.clearRect(0,0,W,H);
+  const musicT=currentPlaybackSeconds(now);
+  const heartT=finishedAt===null?musicT:musicT+(now-finishedAt)/1000;
+  drawHeart(heartT);
+}
+const audio=$('audio');audio.src=CONFIG.music;
+// Dừng cả khi tab bị ẩn hoặc khung hình bị chậm.
+for(const event of ['timeupdate','seeked','playing','pause','ended']){audio.addEventListener(event,()=>{if(begun&&!demoMode)updateLyrics(performance.now());});}
+let opening=false,demoMode=false,demoAt=0,finishedAt=null,openTimer=0,serial=0;
+const say=s=>$('status').textContent=s;
+function sync(now,t){
+  const end = demoMode ? DEMO_END :
+        (CONFIG.endTime ?? (
+            Number.isFinite(audio.duration)
+            ? audio.duration : Infinity
+        )) - CONFIG.startTime;
+
+    // Chỉ dừng nhạc khi hết bài
+    if (finishedAt === null &&
+        (t >= end || (!demoMode && audio.ended))) {
+        finishedAt = now;
+        if (!demoMode) audio.pause();
+    }
+
+    // Giữ câu tỏ tình từ 1:21 trở đi
+    if (finishedAt !== null ||
+        t >= CONFIG.lyricEndTime - CONFIG.startTime) {
+        let i = CONFIG.scenes.length;
+        if (i !== scene) setScene(i,now);
+        return;
+    }
+
+    // Đồng bộ lời theo thời gian nhạc
+    let i = 0;
+    for (let j = 0; j < CONFIG.scenes.length; j++) {
+        if (CONFIG.scenes[j].at <= t) i = j;
+    }
+
+    if (i !== scene) setScene(i,now);
+}
+function resetVisual(){finishedAt=null;demoAt=heartAt=performance.now();scene=-1;setScene(0,performance.now());updateLyrics(performance.now());}
+async function play(){try{await audio.play();say('');return true}catch(e){say('Không phát được nhạc. Kiểm tra file music.mp3 hoặc xem thử không nhạc.');return false}}
+audio.onplay=()=>{$('sound').textContent='Ⅱ'};audio.onpause=()=>{$('sound').textContent='♫'};
+async function launch(demo){if(opening||begun)return;opening=true;const token=++serial;demoMode=demo;finishedAt=null;say('');$('intro').classList.add('opening');if(!demo){try{audio.currentTime=CONFIG.startTime}catch(e){};const ok=await play();if(token!==serial)return;if(!ok){opening=false;$('intro').classList.remove('opening');return}}opening=false;begun=true;document.body.classList.add('started');$('sound').style.display=demo?'none':'';resetVisual();$('close').focus()}
+$('start').onclick=()=>launch(false);$('demo').onclick=()=>launch(true);
+$('sound').onclick=()=>{if(finishedAt!==null){$('again').click();return}audio.paused?play():audio.pause()};
+$('again').onclick=()=>{if(!demoMode){audio.currentTime=CONFIG.startTime;play()}resetVisual()};
+$('close').onclick=()=>{++serial;clearTimeout(openTimer);opening=false;begun=false;document.body.classList.remove('started');$('intro').classList.remove('opening');a.clearRect(0,0,W,H);audio.pause();if(audio.readyState)audio.currentTime=CONFIG.startTime;say('');$('accessible').textContent='';lyrics.textContent='';lyrics.style.opacity='0';$('start').focus()};
+addEventListener('resize',resize);resize();requestAnimationFrame(draw);
+</script></body></html>
